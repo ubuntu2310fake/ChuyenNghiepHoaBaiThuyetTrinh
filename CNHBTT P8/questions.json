@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "question": "Trong từ điển tình yêu Gen Z, cụm từ \"Lốp dự phòng\" dùng để chỉ ai?",
+    "options": [
+      "Người yêu chính thức được công khai trên mọi mặt trận",
+      "Phương án B luôn túc trực 24/7 khi \"lốp chính\" gặp sự cố",
+      "Bạn thân khác giới không bao giờ có tình cảm",
+      "Người bán phụ tùng ô tô kiêm tư vấn tình cảm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Lốp dự phòng chỉ được nhớ đến khi xe xì lốp, cô đơn hoặc cãi nhau với người yêu chính thức!"
+  },
+  {
+    "id": 2,
+    "question": "Dấu hiệu kinh điển nhất nhận biết một \"Lốp trưởng\" chính hiệu là gì?",
+    "options": [
+      "Luôn được rủ đi ăn vào đêm khuya lúc người ta buồn, còn ban ngày thì mất hút",
+      "Được tag tên vào mọi bài viết công khai hẹn hò",
+      "Được cầm mật khẩu điện thoại và tài khoản ngân hàng",
+      "Luôn là người đầu tiên được giới thiệu với gia đình"
+    ],
+    "correctIndex": 0,
+    "explanation": "Lốp trưởng luôn xuất hiện đúng lúc đối phương cần vá tâm hồn, nhưng biến mất khi trời quang mây tạnh."
+  },
+  {
+    "id": 3,
+    "question": "Khi \"Người yêu chính thức\" làm hòa với crush, số phận của \"Lốp trưởng\" thường là gì?",
+    "options": [
+      "Được thăng chức lên làm Người yêu",
+      "Được mời đi ăn tiệc kỷ niệm cùng cả hai",
+      "Tự động quay về nằm gọn trong cốp xe chờ lần thủng lốp tiếp theo",
+      "Được tặng huân chương vì sự nghiệp bảo vệ hạnh phúc"
+    ],
+    "correctIndex": 2,
+    "explanation": "Khi lốp chính đã bơm căng trở lại, lốp dự phòng lại ngoan ngoãn nằm yên trong cốp."
+  },
+  {
+    "id": 4,
+    "question": "Câu nói \"Anh tốt lắm nhưng em chưa sẵn sàng yêu\" thường dịch sang ngôn ngữ Lốp học là gì?",
+    "options": [
+      "Em đang bận ôn thi đại học",
+      "Anh đủ tốt để làm lốp dự phòng, nhưng chưa đủ để làm lốp chính",
+      "Em muốn chúng ta kết hôn ngay tuần sau",
+      "Anh hãy đổi xe máy sang ô tô đi"
+    ],
+    "correctIndex": 1,
+    "explanation": "Một lời từ chối khéo để giữ bạn ở hàng ghế dự bị dài hạn."
+  },
+  {
+    "id": 5,
+    "question": "Đâu là khung giờ vàng để \"Lốp trưởng\" nhận được tin nhắn \"Ngủ chưa?\" từ người ấy?",
+    "options": [
+      "6 giờ sáng lúc mới tập thể dục",
+      "12 giờ trưa lúc nghỉ ăn cơm",
+      "1-2 giờ sáng sau khi người ấy vừa cãi nhau hoặc buồn bã",
+      "Đúng 17 giờ chiều giờ tan tầm"
+    ],
+    "correctIndex": 2,
+    "explanation": "Đêm khuya thanh vắng là thời điểm lý tưởng nhất để lốp dự phòng được triệu hồi."
+  },
+  {
+    "id": 6,
+    "question": "Sự khác biệt lớn nhất giữa \"Lốp trưởng\" và \"Lốp phó\" trong một mối quan hệ mập mờ là gì?",
+    "options": [
+      "Lốp trưởng được nhắn tin mỗi ngày, lốp phó chỉ được thả tim story",
+      "Lốp trưởng là người yêu chính thức",
+      "Lốp phó không biết lái xe",
+      "Không có gì khác, cả hai đều được trả lương"
+    ],
+    "correctIndex": 0,
+    "explanation": "Lốp trưởng có thâm niên và được ưu tiên gọi tên trước lốp phó khi xe gặp sự cố."
+  },
+  {
+    "id": 7,
+    "question": "Hành động nào sau đây chứng tỏ bạn đang tự nguyện làm \"Lốp trưởng\" tận tụy?",
+    "options": [
+      "Chặn số khi thấy dấu hiệu bị lợi dụng",
+      "Đặt câu hỏi thẳng thắn về danh phận mối quan hệ",
+      "Trời mưa bão vẫn ship trà sữa sang tận nhà dù biết người ta đang chờ tin nhắn của người khác",
+      "Đi ngủ sớm lúc 22 giờ và tắt thông báo"
+    ],
+    "correctIndex": 2,
+    "explanation": "Sự hy sinh vô điều kiện không danh phận chính là biểu tượng của Lốp trưởng."
+  },
+  {
+    "id": 8,
+    "question": "Trên mạng xã hội, người nắm giữ nhiều \"lốp dự phòng\" thường hay đăng trạng thái như thế nào?",
+    "options": [
+      "\"Độc thân vui tính, không ai thèm để ý\"",
+      "\"Đã có chủ, xin đừng làm phiền\"",
+      "\"Hôm nay trời nhiều mây, không biết đi đâu\"",
+      "Cả A và C đều đúng để thả thính diện rộng"
+    ],
+    "correctIndex": 3,
+    "explanation": "Chiêu thả thính \"độc thân\" nhưng vẫn giữ một danh sách dài các lốp trưởng nhắn tin mỗi tối."
+  },
+  {
+    "id": 9,
+    "question": "Nếu phát hiện mình chỉ là \"lốp dự phòng\", bước đầu tiên \"Lốp trưởng\" nên làm là gì?",
+    "options": [
+      "Mua thêm 4 cái lốp nữa để làm bộ sưu tập",
+      "Cố gắng chiều chuộng hơn nữa để mong được lên chính thức",
+      "Tỉnh táo nhận ra giá trị bản thân và tự rút lui khỏi hàng ghế dự bị",
+      "Đổi tên Facebook thành Michelin"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giá trị của bạn không nằm trong cốp xe của ai cả. Hãy bước ra để làm tay lái chính!"
+  },
+  {
+    "id": 10,
+    "question": "Tại sao \"Lốp trưởng\" thường rất khó dứt ra khỏi mối quan hệ mập mờ?",
+    "options": [
+      "Vì đối phương luôn cho những tia hy vọng nhỏ giọt (lúc ấm lúc lạnh)",
+      "Vì hợp đồng lao động có thời hạn 5 năm",
+      "Vì sợ mất tiền đặt cọc",
+      "Vì chưa học xong luật giao thông"
+    ],
+    "correctIndex": 0,
+    "explanation": "Hiệu ứng \"lúc nóng lúc lạnh\" khiến lốp trưởng luôn tin rằng chỉ cần cố thêm chút nữa là sẽ thành chính thức."
+  },
+  {
+    "id": 11,
+    "question": "Câu nói nào sau đây là đặc quyền chỉ \"Người yêu chính thức\" mới có, còn \"Lốp trưởng\" thì không?",
+    "options": [
+      "\"Nhớ giữ gìn sức khỏe nhé\"",
+      "\"Gửi vị trí cho em xem anh đang ở đâu\"",
+      "\"Chúc ngủ ngon\"",
+      "\"Trà sữa hôm nay ngon lắm, cảm ơn nhé\""
+    ],
+    "correctIndex": 1,
+    "explanation": "Lốp trưởng chỉ có quyền quan tâm, không có quyền chất vấn hay đòi hỏi."
+  },
+  {
+    "id": 12,
+    "question": "Trong một nhóm bạn, ai thường là người nhận ra bạn đang làm \"Lốp trưởng\" sớm nhất?",
+    "options": [
+      "Chính bản thân bạn",
+      "Hội bạn thân đứng ngoài quan sát mọi cuộc trò chuyện của bạn",
+      "Người đang giữ bạn làm lốp",
+      "Chú bảo vệ đầu ngõ"
+    ],
+    "correctIndex": 1,
+    "explanation": "Người ngoài cuộc luôn sáng suốt hơn người trong cuộc đang say men tình ái."
+  },
+  {
+    "id": 13,
+    "question": "Khi \"Người yêu\" và \"Lốp trưởng\" vô tình chạm mặt nhau, phản ứng thường thấy của chủ xe là gì?",
+    "options": [
+      "Giới thiệu Lốp trưởng là \"anh trai mưa / em gái kết nghĩa / bạn cùng lớp\"",
+      "Khoe ngay đây là lốp dự phòng xịn nhất của mình",
+      "Tổ chức cuộc thi trắc nghiệm tại chỗ",
+      "Nhường quyền lái xe cho Lốp trưởng"
+    ],
+    "correctIndex": 0,
+    "explanation": "\"Chỉ là bạn bình thường thôi\" — câu kinh điển để che giấu chiếc lốp sơ cua."
+  },
+  {
+    "id": 14,
+    "question": "Thông điệp tích cực nhất mà trò chơi \"Ai là lốp trưởng\" muốn gửi gắm là gì?",
+    "options": [
+      "Hãy mua thật nhiều lốp xe để dự phòng mùa mưa",
+      "Yêu hết mình nhưng phải biết tôn trọng bản thân, đừng để mình là lựa chọn tạm bợ",
+      "Làm lốp phó vui hơn làm lốp trưởng",
+      "Không nên đi ô tô khi trời tối"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tình yêu đẹp là khi hai người chọn nhau là ưu tiên số một, không phải phương án dự phòng."
+  },
+  {
+    "id": 15,
+    "question": "Nếu được chọn lại vai diễn cho trái tim mình, vị trí nào là xứng đáng nhất với bạn?",
+    "options": [
+      "Lốp trưởng kiên cường",
+      "Lốp phó âm thầm",
+      "Người yêu chính thức được trân trọng và yêu thương trọn vẹn",
+      "Người đi bộ"
+    ],
+    "correctIndex": 2,
+    "explanation": "Ai cũng xứng đáng là nhân vật chính trong câu chuyện tình yêu của chính mình!"
+  }
+]

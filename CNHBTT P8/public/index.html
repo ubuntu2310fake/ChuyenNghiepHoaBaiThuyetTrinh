@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ai là lốp trưởng? — Người chơi</title>
+  <link rel="stylesheet" href="/css/winui-love.css" />
+  <style>
+    .player-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand-header {
+      text-align: center;
+      padding: 10px 8px 4px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(216, 27, 96, 0.2);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--wui-accent-active);
+      margin-bottom: 8px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #880e4f;
+    }
+
+    .brand-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--wui-text-secondary);
+    }
+
+    .join-card {
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--wui-text-primary);
+      margin-bottom: 6px;
+    }
+
+    .role-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(216, 27, 96, 0.14);
+    }
+
+    .role-preview-img {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(136, 14, 79, 0.16);
+      flex-shrink: 0;
+    }
+
+    .role-preview-info h4 {
+      margin: 0 0 3px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #880e4f;
+    }
+
+    .role-preview-info p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--wui-text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Profile bar khi đã vào game */
+    .player-bar {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .player-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .player-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(136, 14, 79, 0.16);
+      flex-shrink: 0;
+    }
+
+    .player-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--wui-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-meta {
+      font-size: 12px;
+      color: var(--wui-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .player-score-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .player-score-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--wui-accent);
+      line-height: 1.1;
+    }
+
+    .player-score-label {
+      font-size: 11px;
+      color: var(--wui-text-muted);
+      font-weight: 600;
+    }
+
+    /* Question Card */
+    .question-card {
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .q-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--wui-text-primary);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      position: relative;
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-bottom: 1.5px solid rgba(0, 0, 0, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--wui-text-primary);
+      transition: all 0.14s ease;
+    }
+
+    .option-btn:hover {
+      background: #ffffff;
+      border-color: rgba(216, 27, 96, 0.35);
+    }
+
+    .option-btn.selected {
+      background: rgba(216, 27, 96, 0.12);
+      border: 1.5px solid var(--wui-accent);
+      color: #880e4f;
+      font-weight: 600;
+    }
+
+    .option-btn.correct {
+      background: rgba(16, 124, 16, 0.14);
+      border: 1.5px solid #107c10;
+      color: #0b5a0b;
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background: rgba(196, 43, 28, 0.12);
+      border: 1.5px solid #c42b1c;
+      color: #8e1b10;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: rgba(216, 27, 96, 0.1);
+      color: var(--wui-accent-active);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--wui-accent);
+      color: #fff;
+    }
+
+    .option-btn.correct .option-letter {
+      background: #107c10;
+      color: #fff;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: #c42b1c;
+      color: #fff;
+    }
+
+    .explanation-box {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: rgba(255, 240, 246, 0.9);
+      border: 1px solid rgba(216, 27, 96, 0.22);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #6d1b3f;
+    }
+
+    .waiting-card {
+      padding: 28px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ws-footer {
+      margin-top: auto;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--wui-text-muted);
+      padding-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="love-bg-orbs">
+    <div class="love-orb love-orb-1"></div>
+    <div class="love-orb love-orb-2"></div>
+    <div class="love-orb love-orb-3"></div>
+  </div>
+
+  <main class="player-shell">
+    <header class="brand-header">
+      <div class="brand-pill">💗 Love Quiz Game • WinUI 3</div>
+      <h1 class="brand-title">Ai Là Lốp Trưởng?</h1>
+      <p class="brand-subtitle">Trắc nghiệm tình yêu &amp; nghệ thuật thoát vai dự bị</p>
+    </header>
+
+    <!-- Màn hình nhập tên & chọn vai -->
+    <section id="joinSection" class="wui-card join-card">
+      <div>
+        <label class="field-label" for="playerNameInput">Tên của bạn</label>
+        <input
+          id="playerNameInput"
+          type="text"
+          class="wui-input"
+          maxlength="40"
+          placeholder="Nhập tên của lốp trưởng vào đây"
+          autocomplete="off"
+        />
+      </div>
+
+      <div>
+        <label class="field-label">Chọn vai diễn của bạn</label>
+        <div id="roleDropdown"></div>
+      </div>
+
+      <div class="role-preview-box">
+        <img id="rolePreviewImg" class="role-preview-img" src="/assets/loptruong.jpg" alt="Vai diễn" />
+        <div class="role-preview-info">
+          <h4 id="rolePreviewTitle">Lốp trưởng</h4>
+          <p id="rolePreviewDesc">Luôn túc trực 24/7, tận tụy hết lòng dù chưa có danh phận chính thức.</p>
+        </div>
+      </div>
+
+      <button id="joinBtn" type="button" class="wui-button wui-button-style wui-button-long">
+        Vào phòng chơi ngay
+      </button>
+      <div id="joinError" class="wui-badge wui-badge-danger hidden"></div>
+    </section>
+
+    <!-- Màn hình chơi game -->
+    <section id="gameSection" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+      <div class="wui-card player-bar">
+        <div class="player-bar-left">
+          <img id="myAvatar" class="player-avatar" src="/assets/loptruong.jpg" alt="" />
+          <div style="min-width: 0;">
+            <div id="myName" class="player-name">---</div>
+            <div class="player-meta">
+              <span id="myRoleBadge" class="wui-badge wui-badge-pink">Lốp trưởng</span>
+              <span id="myRankText">Hạng #--</span>
+            </div>
+          </div>
+        </div>
+        <div class="player-score-box">
+          <div id="myScore" class="player-score-val">0</div>
+          <div class="player-score-label">ĐIỂM</div>
+        </div>
+      </div>
+
+      <!-- Trạng thái phòng chờ / đóng game -->
+      <div id="waitingCard" class="wui-card waiting-card hidden">
+        <div style="font-size: 38px;">💖</div>
+        <h3 id="waitingTitle" style="margin: 0; font-size: 18px; color: #880e4f;">Đang chờ mở game</h3>
+        <p id="waitingDesc" style="margin: 0; font-size: 13.5px; color: var(--wui-text-secondary); line-height: 1.5;">
+          Quản trị viên sẽ sớm mở câu hỏi. Lốp trưởng hãy chuẩn bị tinh thần nhé!
+        </p>
+      </div>
+
+      <!-- Khung câu hỏi -->
+      <div id="questionCard" class="wui-card question-card hidden">
+        <div class="q-header">
+          <span id="qNumberBadge" class="wui-badge wui-badge-pink">Câu 1 / 15</span>
+          <span id="qStatusBadge" class="wui-badge wui-badge-warning">Đang mở</span>
+        </div>
+
+        <h2 id="qText" class="q-title">...</h2>
+
+        <div id="optionsList" class="options-list"></div>
+
+        <div id="resultBanner" class="wui-badge hidden" style="justify-content: center; padding: 8px 12px; font-size: 13px;"></div>
+        <div id="explanationBox" class="explanation-box hidden"></div>
+      </div>
+    </section>
+
+    <footer class="ws-footer">
+      Luồng WebSocket riêng biệt: <code id="wsIdLabel">Đang kết nối...</code>
+    </footer>
+  </main>
+
+  <script src="/js/wui-dropdown.js"></script>
+  <script src="/js/player.js"></script>
+</body>
+</html>

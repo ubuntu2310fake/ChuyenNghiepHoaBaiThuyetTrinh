@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ai là lốp trưởng? — Admin Control</title>
+  <link rel="stylesheet" href="/css/winui-love.css" />
+  <style>
+    .admin-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+
+    .pin-overlay {
+      min-height: 82vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pin-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 28px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .admin-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #880e4f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .question-preview {
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(216, 27, 96, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      font-size: 13.5px;
+    }
+
+    .opt-stat-row.is-correct {
+      border-color: #107c10;
+      background: rgba(16, 124, 16, 0.1);
+      font-weight: 600;
+    }
+
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .lb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(216, 27, 96, 0.12);
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lb-rank {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: rgba(216, 27, 96, 0.12);
+      color: #880e4f;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lb-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid #fff;
+      flex-shrink: 0;
+    }
+
+    .lb-name {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-sub {
+      font-size: 11.5px;
+      color: var(--wui-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="love-bg-orbs">
+    <div class="love-orb love-orb-1"></div>
+    <div class="love-orb love-orb-2"></div>
+  </div>
+
+  <main class="admin-shell">
+    <!-- Màn hình nhập mã PIN -->
+    <section id="pinSection" class="pin-overlay">
+      <div class="wui-card pin-card">
+        <div style="font-size: 36px;">🔐</div>
+        <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #880e4f;">Quản Trị Trò Chơi</h1>
+        <p style="margin: 0; font-size: 13.5px; color: var(--wui-text-secondary);">
+          Nhập mã PIN để mở bảng điều khiển "Ai là lốp trưởng?"
+        </p>
+        <input
+          id="pinInput"
+          type="password"
+          class="wui-input"
+          placeholder="Nhập mã PIN (mặc định: 123456)"
+          style="text-align: center; letter-spacing: 4px; font-weight: 700;"
+        />
+        <button id="pinSubmitBtn" type="button" class="wui-button wui-button-style wui-button-long">
+          Mở khóa Admin
+        </button>
+        <div id="pinError" class="wui-badge wui-badge-danger hidden" style="justify-content: center;"></div>
+      </div>
+    </section>
+
+    <!-- Bảng điều khiển Admin -->
+    <section id="dashboardSection" class="hidden">
+      <header class="wui-card admin-header">
+        <div>
+          <h1 style="margin: 0; font-size: 20px; font-weight: 800; color: #880e4f;">
+            💗 Điều Khiển: Ai Là Lốp Trưởng?
+          </h1>
+          <div style="font-size: 12.5px; color: var(--wui-text-secondary); margin-top: 3px;">
+            WS Admin riêng biệt: <code id="adminWsId">---</code> •
+            <a href="/obs" target="_blank" style="color: var(--wui-accent); font-weight: 600; text-decoration: none;">Mở màn hình TV (/obs) ↗</a>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span id="gameStatusBadge" class="wui-badge wui-badge-warning">Đang đóng</span>
+          <button id="openGameBtn" type="button" class="wui-button wui-button-success">▶ Mở game</button>
+          <button id="closeGameBtn" type="button" class="wui-button">⏸ Đóng game</button>
+          <button id="finishGameBtn" type="button" class="wui-button wui-button-style">🏆 Vinh danh</button>
+          <button id="resetGameBtn" type="button" class="wui-button wui-button-danger">↺ Reset</button>
+        </div>
+      </header>
+
+      <div class="admin-grid">
+        <!-- Cột trái: Điều khiển câu hỏi & xác nhận đáp án -->
+        <div class="wui-card panel">
+          <h2 class="panel-title">
+            <span>Điều khiển câu hỏi</span>
+            <span id="qCounterBadge" class="wui-badge wui-badge-pink">Câu 1 / 15</span>
+          </h2>
+
+          <div>
+            <label style="display:block; font-size:12.5px; font-weight:600; margin-bottom:6px; color:var(--wui-text-secondary);">
+              Chọn nhanh câu hỏi (Win11 Custom Dropdown)
+            </label>
+            <div id="questionDropdown"></div>
+          </div>
+
+          <div class="btn-row">
+            <button id="prevQBtn" type="button" class="wui-button">◀ Câu trước</button>
+            <button id="nextQBtn" type="button" class="wui-button">Câu tiếp theo ▶</button>
+          </div>
+
+          <div class="question-preview">
+            <div id="adminQText" style="font-size: 16px; font-weight: 700; line-height: 1.45;">---</div>
+            <div id="adminOptionsStats" style="display: flex; flex-direction: column; gap: 6px;"></div>
+            <div id="adminExplanation" style="font-size: 12.5px; color: var(--wui-text-secondary); padding-top: 4px;"></div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end;">
+            <button id="confirmAnswerBtn" type="button" class="wui-button wui-button-style" style="height: 42px; padding: 0 22px; width: 100%;">
+              ✓ Xác nhận đáp án
+            </button>
+          </div>
+        </div>
+
+        <!-- Cột phải: BXH & Người chơi -->
+        <div class="wui-card panel">
+          <h2 class="panel-title">
+            <span>Bảng xếp hạng Lốp trưởng</span>
+            <span id="playerCountBadge" class="wui-badge wui-badge-pink">0 người chơi</span>
+          </h2>
+
+          <div id="adminLeaderboard" class="lb-list">
+            <div style="text-align:center; padding: 28px; color: var(--wui-text-muted); font-size: 13.5px;">
+              Chưa có người chơi nào tham gia.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/wui-dropdown.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ai là lốp trưởng? — TV / OBS Dashboard</title>
+  <link rel="stylesheet" href="/css/winui-love.css" />
+  <style>
+    body {
+      overflow-x: hidden;
+    }
+
+    .obs-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 22px 26px 26px;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+
+    .obs-topbar {
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .obs-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .obs-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d81b60, #ff6090);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(216, 27, 96, 0.3);
+    }
+
+    .obs-main-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1024px) {
+      .obs-main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .obs-question-panel {
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .obs-q-text {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.38;
+      color: #4a0d29;
+    }
+
+    .obs-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .obs-options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .obs-opt-card {
+      position: relative;
+      overflow: hidden;
+      padding: 16px 18px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid rgba(216, 27, 96, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+
+    .obs-opt-card.correct {
+      background: rgba(232, 245, 233, 0.96);
+      border-color: #107c10;
+      box-shadow: 0 6px 20px rgba(16, 124, 16, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .obs-opt-card.dimmed {
+      opacity: 0.6;
+    }
+
+    .obs-opt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .obs-opt-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(216, 27, 96, 0.12);
+      color: var(--wui-accent-active);
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .obs-opt-card.correct .obs-opt-letter {
+      background: #107c10;
+      color: #fff;
+    }
+
+    .obs-opt-body {
+      font-size: 16.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--wui-text-primary);
+    }
+
+    .obs-opt-bar-bg {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(216, 27, 96, 0.1);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .obs-opt-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ec407a, #d81b60);
+      transition: width 0.35s ease;
+    }
+
+    .obs-opt-card.correct .obs-opt-bar-fill {
+      background: #107c10;
+    }
+
+    .obs-explanation {
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: rgba(255, 240, 246, 0.95);
+      border: 1px solid rgba(216, 27, 96, 0.25);
+      font-size: 15.5px;
+      font-weight: 500;
+      color: #6d1b3f;
+      line-height: 1.5;
+    }
+
+    /* BXH Lốp trưởng */
+    .obs-lb-panel {
+      padding: 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .obs-lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 490px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .obs-lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(216, 27, 96, 0.12);
+    }
+
+    .obs-lb-row.top-1 {
+      background: linear-gradient(90deg, rgba(255, 236, 179, 0.65), rgba(255, 255, 255, 0.92));
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .obs-lb-row.top-2 {
+      background: linear-gradient(90deg, rgba(226, 232, 240, 0.65), rgba(255, 255, 255, 0.92));
+    }
+
+    .obs-lb-row.top-3 {
+      background: linear-gradient(90deg, rgba(254, 215, 170, 0.55), rgba(255, 255, 255, 0.92));
+    }
+
+    .obs-lb-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(136, 14, 79, 0.14);
+      flex-shrink: 0;
+    }
+
+    /* Thông điệp ý nghĩa trò chơi */
+    .obs-message-bar {
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.84);
+    }
+
+    .obs-message-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: #880e4f;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="love-bg-orbs">
+    <div class="love-orb love-orb-1"></div>
+    <div class="love-orb love-orb-2"></div>
+    <div class="love-orb love-orb-3"></div>
+  </div>
+
+  <main class="obs-shell">
+    <!-- Header TV -->
+    <header class="wui-card obs-topbar">
+      <div class="obs-brand">
+        <div class="obs-logo">💗</div>
+        <div>
+          <h1 style="margin: 0; font-size: 24px; font-weight: 800; color: #880e4f; letter-spacing: -0.02em;">
+            Ai Là Lốp Trưởng?
+          </h1>
+          <div style="font-size: 13px; color: var(--wui-text-secondary); font-weight: 500;">
+            Gameshow Trắc Nghiệm Tình Yêu &amp; Hành Trình Thoát Vai Dự Phòng
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span id="obsPlayersBadge" class="wui-badge wui-badge-pink" style="font-size: 13.5px; padding: 6px 14px;">
+          👥 0 người chơi
+        </span>
+        <span id="obsAnsweredBadge" class="wui-badge wui-badge-warning" style="font-size: 13.5px; padding: 6px 14px;">
+          ✍️ 0 / 0 đã trả lời
+        </span>
+        <span id="obsStatusBadge" class="wui-badge wui-badge-success" style="font-size: 13.5px; padding: 6px 14px;">
+          Đang chờ
+        </span>
+      </div>
+    </header>
+
+    <!-- Nội dung chính: Câu hỏi + BXH -->
+    <div class="obs-main-grid">
+      <!-- Câu hỏi hiện tại & Chiếu đáp án -->
+      <section class="wui-card obs-question-panel">
+        <div id="obsClosedState" style="margin: auto; text-align: center; padding: 40px 20px;">
+          <div style="font-size: 54px; margin-bottom: 10px;">🚗💖</div>
+          <h2 id="obsClosedTitle" style="margin: 0 0 8px; font-size: 28px; font-weight: 800; color: #880e4f;">
+            Chào mừng đến với "Ai Là Lốp Trưởng?"
+          </h2>
+          <p id="obsClosedDesc" style="margin: 0; font-size: 16px; color: var(--wui-text-secondary); max-width: 520px;">
+            Quét mã hoặc truy cập trên điện thoại để nhập tên, chọn vai diễn và sẵn sàng chinh phục 15 câu hỏi tình yêu!
+          </p>
+        </div>
+
+        <div id="obsQuestionState" class="hidden" style="display: flex; flex-direction: column; gap: 18px; height: 100%;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span id="obsQNumber" class="wui-badge wui-badge-pink" style="font-size: 14px; padding: 6px 14px;">Câu 1 / 15</span>
+            <span id="obsRevealTag" class="wui-badge wui-badge-success hidden" style="font-size: 14px; padding: 6px 14px;">✓ Đáp án chính xác</span>
+          </div>
+
+          <h2 id="obsQText" class="obs-q-text">...</h2>
+
+          <div id="obsOptionsGrid" class="obs-options-grid"></div>
+
+          <div id="obsExplanation" class="obs-explanation hidden"></div>
+        </div>
+      </section>
+
+      <!-- BXH Lốp trưởng -->
+      <aside class="wui-card obs-lb-panel">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <h2 style="margin: 0; font-size: 20px; font-weight: 800; color: #880e4f;">
+            🏆 BXH Lốp Trưởng
+          </h2>
+          <span class="wui-badge wui-badge-pink">Trực tiếp</span>
+        </div>
+
+        <div id="obsLeaderboard" class="obs-lb-list">
+          <div style="text-align: center; padding: 40px 16px; color: var(--wui-text-muted); font-size: 14px;">
+            Đang chờ các lốp trưởng tham gia...
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Thông điệp ý nghĩa trò chơi -->
+    <footer class="wui-card obs-message-bar">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span class="wui-badge wui-badge-pink" style="font-size: 13px; padding: 6px 12px; flex-shrink: 0;">
+          💌 Thông điệp ý nghĩa
+        </span>
+        <div id="obsMeaningfulMessage" class="obs-message-text">
+          Đừng để trái tim mình mãi là chiếc lốp dự phòng nằm trong cốp xe của ai đó.
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/js/obs.js"></script>
+</body>
+</html>
