@@ -1,0 +1,56 @@
+[
+  {
+    "time": "2026-12-16 21:32:58",
+    "player_id": "4a68d299",
+    "player_name": "Hieu",
+    "character": "steve",
+    "event": "ANSWER",
+    "detail": "Câu 5: chọn A (Sai, đáp án D) +20đ",
+    "score": 1060
+  },
+  {
+    "time": "2026-12-16 21:32:43",
+    "player_id": "4a68d299",
+    "player_name": "Hieu",
+    "character": "steve",
+    "event": "ANSWER",
+    "detail": "Câu 4: chọn D (Đúng) +250đ",
+    "score": 940
+  },
+  {
+    "time": "2026-12-16 21:32:28",
+    "player_id": "4a68d299",
+    "player_name": "Hieu",
+    "character": "steve",
+    "event": "ANSWER",
+    "detail": "Câu 3: chọn D (Đúng) +200đ",
+    "score": 610
+  },
+  {
+    "time": "2026-12-16 21:32:13",
+    "player_id": "4a68d299",
+    "player_name": "Hieu",
+    "character": "steve",
+    "event": "ANSWER",
+    "detail": "Câu 2: chọn D (Đúng) +150đ",
+    "score": 350
+  },
+  {
+    "time": "2026-12-16 21:31:58",
+    "player_id": "4a68d299",
+    "player_name": "Hieu",
+    "character": "steve",
+    "event": "ANSWER",
+    "detail": "Câu 1: chọn A (Đúng) +100đ",
+    "score": 140
+  },
+  {
+    "time": "2026-12-16 21:31:36",
+    "player_id": "4a68d299",
+    "player_name": "Hieu",
+    "character": "steve",
+    "event": "JOIN",
+    "detail": "Tham gia phòng từ 127.0.0.1 (Luồng Thread-23 (process_request_thread))",
+    "score": 0
+  }
+]

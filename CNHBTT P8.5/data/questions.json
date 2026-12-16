@@ -1,0 +1,77 @@
+[
+  {
+    "id": 1,
+    "title": "Nhiệm vụ 1: Khởi hành khám phá",
+    "description": "Tiêu diệt 2 Zombie quanh đường làng để mở khóa câu hỏi đầu tiên.",
+    "target_kills": 2,
+    "question": "Câu 1. Thiên nhiên có đẹp không",
+    "options": {
+      "A": "Có",
+      "B": "Không",
+      "C": "Aldehyde",
+      "D": "_ay"
+    },
+    "correct": "A",
+    "points": 100
+  },
+  {
+    "id": 2,
+    "title": "Nhiệm vụ 2: Truy tìm tung tích",
+    "description": "Hạ gục 3 quái vật gần khu nhà gỗ để thu thập manh mối.",
+    "target_kills": 3,
+    "question": "Câu 2. GTAVII là game ra mắt từ năm nào",
+    "options": {
+      "A": "Không có lịch",
+      "B": "2026",
+      "C": "2039",
+      "D": "Không biết"
+    },
+    "correct": "D",
+    "points": 150
+  },
+  {
+    "id": 3,
+    "title": "Nhiệm vụ 3: Bí ẩn hương sắc",
+    "description": "Tiêu diệt 3 quái vật bảo vệ tháp đá.",
+    "target_kills": 3,
+    "question": "Câu 3. Mai Hương tượng trưng cho điều gì",
+    "options": {
+      "A": "Một bông hoa Mai tỏa hương rất đẹp",
+      "B": "Aldehyde",
+      "C": "Không biết",
+      "D": "cả 3 đáp án"
+    },
+    "correct": "D",
+    "points": 200
+  },
+  {
+    "id": 4,
+    "title": "Nhiệm vụ 4: Thử thách hóa học",
+    "description": "Đánh bại 4 quái vật xâm nhập quảng trường.",
+    "target_kills": 4,
+    "question": "Câu 4. Aldehyde là gì",
+    "options": {
+      "A": "Nhóm chức",
+      "B": "CHO",
+      "C": "Tuất",
+      "D": "Cả 3"
+    },
+    "correct": "D",
+    "points": 250
+  },
+  {
+    "id": 5,
+    "title": "Nhiệm vụ 5: Trận chiến cuối cùng",
+    "description": "Tiêu diệt 5 quái vật tinh nhuệ để hoàn tất thử thách.",
+    "target_kills": 5,
+    "question": "Câu 5. Nếu cho bạn 1 Aldehyde bạn có iu không?",
+    "options": {
+      "A": "Thôi chịu",
+      "B": "miễn xinh là được",
+      "C": "trông cute",
+      "D": "tùy ae"
+    },
+    "correct": "D",
+    "points": 300
+  }
+]

@@ -1,0 +1,390 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --wui-font: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+  --wui-bg: #f3f3f3;
+  --wui-mica: rgba(249, 249, 249, 0.86);
+  --wui-acrylic: rgba(255, 255, 255, 0.78);
+  --wui-card: rgba(255, 255, 255, 0.92);
+  --wui-surface-alt: rgba(243, 243, 243, 0.7);
+  --wui-border: rgba(0, 0, 0, 0.08);
+  --wui-border-strong: rgba(0, 0, 0, 0.14);
+  --wui-text: #1a1a1a;
+  --wui-text-secondary: #5c5c5c;
+  --wui-accent: #005fb8;
+  --wui-accent-hover: #196ec0;
+  --wui-accent-active: #004c94;
+  --wui-accent-light: rgba(0, 95, 184, 0.1);
+  --wui-success: #0f7b0f;
+  --wui-success-bg: #dff6dd;
+  --wui-danger: #c42b1c;
+  --wui-danger-bg: #fde7e9;
+  --wui-warning: #9d5d00;
+  --wui-warning-bg: #fff4ce;
+  --wui-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.05);
+  --wui-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --wui-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
+  --wui-radius: 8px;
+  --wui-radius-lg: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: var(--wui-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--wui-text);
+  background: var(--wui-bg);
+}
+
+/* Mica / Acrylic Panels */
+.wui-card {
+  background: var(--wui-card);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid var(--wui-border);
+  border-radius: var(--wui-radius-lg);
+  box-shadow: var(--wui-shadow-md);
+}
+
+.wui-acrylic {
+  background: var(--wui-acrylic);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: var(--wui-radius-lg);
+  box-shadow: var(--wui-shadow-md);
+}
+
+/* Buttons - WinUI 3 */
+.wui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--wui-text);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.16);
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s ease, transform 0.08s ease, box-shadow 0.12s ease;
+}
+
+.wui-btn:hover {
+  background: #f6f6f6;
+}
+
+.wui-btn:active {
+  background: #eeeeee;
+  border-bottom-width: 1px;
+  transform: scale(0.985);
+}
+
+.wui-btn-primary {
+  background: var(--wui-accent);
+  color: #ffffff;
+  border: 1px solid #146cbe;
+  border-bottom: 1.5px solid #003f7a;
+}
+
+.wui-btn-primary:hover {
+  background: var(--wui-accent-hover);
+}
+
+.wui-btn-primary:active {
+  background: var(--wui-accent-active);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.wui-btn-danger {
+  background: var(--wui-danger);
+  color: #ffffff;
+  border: 1px solid #d13426;
+  border-bottom: 1.5px solid #8a1d13;
+}
+
+.wui-btn-danger:hover {
+  background: #d83b2d;
+}
+
+.wui-btn-subtle {
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.wui-btn-subtle:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.wui-btn.disabled,
+.wui-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* TextBox - WinUI 3 */
+.wui-input,
+.wui-textarea {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  color: var(--wui-text);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.35);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.wui-input:focus,
+.wui-textarea:focus {
+  background: #ffffff;
+  border-bottom: 2px solid var(--wui-accent);
+}
+
+/* Win 11 Progress Bar */
+.wui-progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.09);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.wui-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #005fb8, #0078d4);
+  border-radius: 999px;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wui-progress-fill.success {
+  background: linear-gradient(90deg, #0f7b0f, #13a10e);
+}
+
+/* Custom Win 11 Dropdown (Không dùng <select> trình duyệt) */
+.wui-dropdown {
+  position: relative;
+  display: inline-block;
+  min-width: 180px;
+  user-select: none;
+}
+
+.wui-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--wui-text);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.09);
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.18);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.wui-dropdown-trigger:hover {
+  background: #f6f6f6;
+}
+
+.wui-dropdown-chevron {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.18s ease;
+  opacity: 0.7;
+}
+
+.wui-dropdown.open .wui-dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.wui-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  min-width: 100%;
+  background: rgba(252, 252, 252, 0.96);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: var(--wui-shadow-lg);
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wui-dropdown.open .wui-dropdown-menu {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.wui-dropdown-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 16px;
+  font-size: 13.5px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--wui-text);
+  transition: background 0.1s ease;
+}
+
+.wui-dropdown-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.wui-dropdown-item.selected {
+  background: rgba(0, 95, 184, 0.08);
+  font-weight: 600;
+  color: var(--wui-accent);
+}
+
+.wui-dropdown-item.selected::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--wui-accent);
+}
+
+/* Custom Win 11 ContentDialog (Modal & Confirm) */
+.wui-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+.wui-dialog-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.wui-dialog {
+  width: min(440px, 92vw);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  box-shadow: var(--wui-shadow-lg);
+  overflow: hidden;
+  transform: scale(0.95);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wui-dialog-backdrop.show .wui-dialog {
+  transform: scale(1);
+}
+
+.wui-dialog-body {
+  padding: 24px 24px 18px;
+}
+
+.wui-dialog-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--wui-text);
+}
+
+.wui-dialog-content {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--wui-text-secondary);
+}
+
+.wui-dialog-footer {
+  padding: 14px 24px;
+  background: #f3f3f3;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Toast Notification Win 11 */
+.wui-toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 11000;
+  pointer-events: none;
+}
+
+.wui-toast {
+  min-width: 280px;
+  max-width: 360px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.09);
+  border-left: 4px solid var(--wui-accent);
+  border-radius: 8px;
+  box-shadow: var(--wui-shadow-md);
+  font-size: 13.5px;
+  color: var(--wui-text);
+  animation: wuiToastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wui-toast.success { border-left-color: var(--wui-success); }
+.wui-toast.danger { border-left-color: var(--wui-danger); }
+.wui-toast.warning { border-left-color: #d97706; }
+
+@keyframes wuiToastIn {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Pill / Badge */
+.wui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wui-badge-info { background: var(--wui-accent-light); color: var(--wui-accent); }
+.wui-badge-success { background: var(--wui-success-bg); color: var(--wui-success); }
+.wui-badge-danger { background: var(--wui-danger-bg); color: var(--wui-danger); }
+.wui-badge-warning { background: var(--wui-warning-bg); color: var(--wui-warning); }

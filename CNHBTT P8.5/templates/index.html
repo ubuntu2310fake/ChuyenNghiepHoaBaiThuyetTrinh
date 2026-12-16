@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minigame 3D FPS • WinUI 3 Edition</title>
+  <link rel="stylesheet" href="/static/css/winui3.css" />
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Lobby Chọn Nhân Vật WinUI 3 */
+    #lobby-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top left, rgba(0, 95, 184, 0.14), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(16, 137, 62, 0.12), transparent 55%),
+                  rgba(243, 243, 243, 0.85);
+      backdrop-filter: blur(18px);
+    }
+
+    .lobby-card {
+      width: min(560px, 94vw);
+      padding: 28px 30px;
+    }
+
+    .lobby-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .lobby-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0 18px;
+    }
+
+    .char-card {
+      padding: 14px;
+      border-radius: 10px;
+      border: 2px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.78);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .char-card:hover {
+      background: #ffffff;
+      border-color: rgba(0, 95, 184, 0.35);
+    }
+
+    .char-card.selected {
+      border-color: var(--wui-accent);
+      background: rgba(0, 95, 184, 0.08);
+      box-shadow: 0 4px 12px rgba(0, 95, 184, 0.14);
+    }
+
+    .char-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .avatar-steve { background: linear-gradient(135deg, #00a8cc, #005fb8); }
+    .avatar-alex { background: linear-gradient(135deg, #569e3d, #2d7a36); }
+
+    /* Game HUD */
+    #game-hud {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hud-top-left {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 340px;
+      padding: 14px 16px;
+      pointer-events: auto;
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .crosshair::before, .crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 3px rgba(0, 0, 0, 0.7);
+    }
+    .crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+    .crosshair::after { top: 8px; left: 0; width: 18px; height: 2px; }
+
+    .weapon-bar {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      pointer-events: auto;
+    }
+
+    .weapon-slot {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1.5px solid rgba(0, 0, 0, 0.08);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .weapon-slot.active {
+      background: var(--wui-accent);
+      color: #fff;
+      border-color: #004c94;
+      transform: translateY(-2px);
+    }
+
+    #npc-prompt {
+      display: none;
+      position: absolute;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--wui-accent);
+    }
+
+    #lock-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .lock-hint-box {
+      padding: 16px 26px;
+      text-align: center;
+    }
+
+    /* Question Modal WinUI 3 */
+    #question-modal .wui-dialog {
+      width: min(520px, 94vw);
+    }
+
+    .q-opt-btn {
+      width: 100%;
+      height: auto;
+      min-height: 42px;
+      padding: 10px 14px;
+      justify-content: flex-start;
+      text-align: left;
+      margin-bottom: 8px;
+    }
+
+    .q-opt-btn.selected {
+      background: rgba(0, 95, 184, 0.12);
+      border-color: var(--wui-accent);
+      color: var(--wui-accent);
+      font-weight: 600;
+    }
+
+    .q-opt-key {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .q-opt-btn.selected .q-opt-key {
+      background: var(--wui-accent);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Màn hình Lobby WinUI 3 -->
+  <div id="lobby-overlay">
+    <div class="wui-card lobby-card">
+      <div class="lobby-header">
+        <div>
+          <h1 class="lobby-title">Minigame 3D • Minecraft FPS</h1>
+          <div style="font-size:13px;color:var(--wui-text-secondary);margin-top:3px;">
+            Thử nghiệm góc nhìn thứ nhất • 5 Nhiệm vụ • WebSocket riêng
+          </div>
+        </div>
+        <span class="wui-badge wui-badge-info">WinUI 3</span>
+      </div>
+
+      <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Tên người chơi</label>
+      <input id="player-name-input" class="wui-input" type="text" placeholder="Nhập tên của bạn..." maxlength="24" />
+
+      <label style="font-size:13px;font-weight:600;display:block;margin-top:16px;">Chọn nhân vật</label>
+      <div class="char-grid">
+        <div class="char-card selected" data-char="steve">
+          <div class="char-avatar avatar-steve">S</div>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Steve</div>
+            <div style="font-size:12px;color:var(--wui-text-secondary);">Nam • Áo xanh dương</div>
+          </div>
+        </div>
+        <div class="char-card" data-char="alex">
+          <div class="char-avatar avatar-alex">A</div>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Alex</div>
+            <div style="font-size:12px;color:var(--wui-text-secondary);">Nữ • Áo xanh lá</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
+        <div>
+          <div style="font-size:13px;font-weight:600;">Chất lượng Texture</div>
+          <div style="font-size:12px;color:var(--wui-text-secondary);">Procedural 16x16 siêu nhẹ</div>
+        </div>
+        <div id="quality-dropdown" style="width:240px;"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="display:flex;gap:8px;">
+          <a href="/admin" target="_blank" class="wui-btn wui-btn-subtle" style="text-decoration:none;">Quản trò</a>
+          <a href="/obs" target="_blank" class="wui-btn wui-btn-subtle" style="text-decoration:none;">OBS View</a>
+        </div>
+        <button id="btn-start-game" class="wui-btn wui-btn-primary" style="min-width:160px;height:38px;">
+          Vào thế giới 3D
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD Trong Game -->
+  <div id="game-hud">
+    <div class="wui-acrylic hud-top-left">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span id="hud-quest-step" class="wui-badge wui-badge-info">0/5 Nhiệm vụ</span>
+        <span style="font-size:12px;color:var(--wui-text-secondary);" id="hud-kill-text">Chưa nhận</span>
+      </div>
+      <div id="hud-quest-title" style="font-weight:700;font-size:14.5px;margin-bottom:3px;">Nhiệm vụ 1</div>
+      <div id="hud-quest-desc" style="font-size:12.5px;color:var(--wui-text-secondary);margin-bottom:10px;">
+        Lại gần NPC Dân Làng và nhấn [E] để nhận nhiệm vụ.
+      </div>
+      <div style="font-size:11.5px;font-weight:600;margin-bottom:4px;">Tiến trình quái nhiệm vụ</div>
+      <div class="wui-progress-track" style="margin-bottom:8px;">
+        <div id="hud-kill-progress-bar" class="wui-progress-fill" style="width:0%;"></div>
+      </div>
+      <div style="font-size:11.5px;font-weight:600;margin-bottom:4px;">Tiến trình tổng thể</div>
+      <div class="wui-progress-track">
+        <div id="hud-quest-progress-bar" class="wui-progress-fill success" style="width:0%;"></div>
+      </div>
+    </div>
+
+    <div class="wui-acrylic hud-top-right">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <strong id="hud-player-name" style="font-size:14px;">Steve</strong>
+        <span id="ws-status-badge" class="wui-badge wui-badge-info">Đang kết nối...</span>
+      </div>
+      <div style="font-size:13px;">
+        Điểm: <strong id="hud-score" style="color:var(--wui-accent);font-size:16px;">0</strong>
+        • Hạ quái: <strong id="hud-kills">0</strong>
+      </div>
+      <div id="ws-thread-info" style="font-size:11px;color:var(--wui-text-secondary);"></div>
+    </div>
+
+    <div class="crosshair"></div>
+
+    <div id="npc-prompt" class="wui-acrylic">
+      Nhấn phím <strong>[E]</strong> để nói chuyện với NPC Dân Làng
+    </div>
+
+    <div class="wui-acrylic weapon-bar">
+      <div class="weapon-slot active" data-weapon="sword">[1] Kiếm Kim Cương</div>
+      <div class="weapon-slot" data-weapon="gun">[2] Súng Lục</div>
+      <div class="weapon-slot" data-weapon="knife">[3] Dao Găm</div>
+    </div>
+
+    <div id="lock-hint">
+      <div class="wui-card lock-hint-box">
+        <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Nhấn chuột vào màn hình để điều khiển FPS</div>
+        <div style="font-size:13px;color:var(--wui-text-secondary);">
+          WASD: Di chuyển • Space: Nhảy • Chuột trái: Đánh/Bắn • 1/2/3: Đổi vũ khí • E: Nói chuyện NPC
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Câu hỏi WinUI 3 -->
+  <div id="question-modal" class="wui-dialog-backdrop">
+    <div class="wui-dialog">
+      <div class="wui-dialog-body">
+        <span id="q-title" class="wui-badge wui-badge-info" style="margin-bottom:10px;">Nhiệm vụ</span>
+        <h3 id="q-text" class="wui-dialog-title" style="margin-bottom:14px;">Câu hỏi</h3>
+        <div id="q-options"></div>
+      </div>
+      <div class="wui-dialog-footer">
+        <button id="btn-submit-answer" type="button" class="wui-btn wui-btn-primary">Xác nhận đáp án</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/static/js/winui3.js"></script>
+  <script src="/static/js/textures.js"></script>
+  <script src="/static/js/game.js"></script>
+</body>
+</html>
