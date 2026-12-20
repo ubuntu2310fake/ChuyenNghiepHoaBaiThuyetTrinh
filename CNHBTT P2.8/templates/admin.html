@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Điều Khiển OBS - Tên Chương Trình</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192233;
+      --border: #253147;
+      --text: #eef2f8;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dark: #059669;
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --blue: #3b82f6;
+      --blue-dark: #2563eb;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #475569;
+      transition: all 0.25s ease;
+    }
+
+    .brand-dot.live {
+      background: var(--red);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.9);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-pill.live {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .obs-url-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .obs-url-box code {
+      color: #60a5fa;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .card + .card {
+      margin-top: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    textarea#programInput {
+      width: 100%;
+      min-height: 128px;
+      resize: vertical;
+      background: #0d1320;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.4;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea#programInput:focus {
+      border-color: var(--blue);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1.15fr 0.9fr 1.2fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .btn-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.08s ease, background 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-play {
+      background: var(--green);
+      color: #042f2e;
+    }
+    .btn-play:hover { background: #34d399; }
+
+    .btn-stop {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-stop:hover { background: var(--red-dark); }
+
+    .btn-add {
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-add:hover { background: var(--blue-dark); }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+    .btn-secondary:hover {
+      background: #24314a;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Khung xem trước 16:9 (1920x1080 thu nhỏ bằng iframe /obs) */
+    .preview-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background:
+        linear-gradient(135deg, #1b2838 0%, #2a3f57 45%, #162231 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .preview-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 10% 10%;
+      pointer-events: none;
+    }
+
+    .preview-iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      border: none;
+      transform-origin: top left;
+      pointer-events: none;
+    }
+
+    .preview-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(0,0,0,0.55);
+      color: #cbd5e1;
+      padding: 3px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    /* Danh sách kịch bản */
+    .script-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 620px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .script-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .script-item.active {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .script-index {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 6px;
+      padding: 2px 7px;
+      margin-bottom: 6px;
+    }
+
+    .script-item.active .script-index {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    .script-text {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #f8fafc;
+      white-space: pre-wrap;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .script-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .script-actions-left,
+    .script-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 14px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    /* Cài đặt */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      background: #0d1320;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field input[type="color"] {
+      height: 36px;
+      padding: 3px;
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .checkbox-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--blue);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div id="liveDot" class="brand-dot"></div>
+      <h1>Hệ Thống Phát Tên Chương Trình OBS</h1>
+      <span id="statusPill" class="status-pill">ĐANG TẮT</span>
+    </div>
+    <div class="header-actions">
+      <div class="obs-url-box">
+        <span>Link OBS:</span>
+        <code id="obsUrlText"></code>
+        <button class="btn-secondary btn-sm" onclick="copyObsUrl()">Sao chép</button>
+      </div>
+      <a href="/obs" target="_blank" style="text-decoration:none;">
+        <button class="btn-secondary btn-sm">Mở /obs ↗</button>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- CỘT TRÁI -->
+    <div>
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Soạn nội dung phát</div>
+            <div class="hint">Nhập nhiều dòng (Enter để xuống dòng mới). Nhấn <b>Ctrl + Enter</b> để phát ngay.</div>
+          </div>
+          <span id="editingBadge" class="hint" style="color:#f59e0b; display:none;">Đang sửa mục kịch bản</span>
+        </div>
+
+        <textarea id="programInput" placeholder="Ví dụ:&#10;CHƯƠNG TRÌNH VĂN NGHỆ&#10;CHÀO MỪNG NĂM MỚI 2026"></textarea>
+
+        <div class="btn-row">
+          <button class="btn-play" onclick="playCurrentInput()">▶ PHÁT NGAY</button>
+          <button class="btn-stop" onclick="stopDisplay()">■ DỪNG</button>
+          <button id="addOrSaveBtn" class="btn-add" onclick="addOrSaveScript()">＋ THÊM VÀO KỊCH BẢN</button>
+        </div>
+        <div id="cancelEditWrap" style="margin-top:8px; display:none; text-align:right;">
+          <button class="btn-secondary btn-sm" onclick="cancelEdit()">Hủy sửa</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Xem trước khung hình OBS (1920 × 1080)</div>
+          <div class="hint">Hiệu ứng thật: Dòng 0 trống → Dòng 1 → Dòng 2 → Dòng n</div>
+        </div>
+        <div class="preview-wrap" id="previewWrap">
+          <div class="preview-grid"></div>
+          <iframe id="previewFrame" class="preview-iframe" src="/obs"></iframe>
+          <div class="preview-badge" id="previewPosBadge">356, 88 • Inter 45px</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Cài đặt hiển thị & Shader bóng đổ</div>
+          <button class="btn-add btn-sm" onclick="saveSettings()">Lưu cài đặt</button>
+        </div>
+        <div class="settings-grid">
+          <div class="field">
+            <label for="sX">Vị trí X (px)</label>
+            <input id="sX" type="number" />
+          </div>
+          <div class="field">
+            <label for="sY">Vị trí Y (px)</label>
+            <input id="sY" type="number" />
+          </div>
+          <div class="field">
+            <label for="sFontSize">Cỡ chữ (px)</label>
+            <input id="sFontSize" type="number" min="16" max="160" />
+          </div>
+          <div class="field">
+            <label for="sLineHeight">Giãn dòng</label>
+            <input id="sLineHeight" type="number" step="0.05" min="0.95" max="2.2" />
+          </div>
+          <div class="field">
+            <label for="sWeight">Độ đậm (Inter)</label>
+            <select id="sWeight">
+              <option value="500">500 - Medium</option>
+              <option value="600">600 - SemiBold</option>
+              <option value="700">700 - Bold</option>
+              <option value="800">800 - ExtraBold</option>
+              <option value="900">900 - Black</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sLetterSpacing">Giãn chữ (px)</label>
+            <input id="sLetterSpacing" type="number" min="-2" max="15" />
+          </div>
+          <div class="field">
+            <label for="sAlign">Căn lề</label>
+            <select id="sAlign">
+              <option value="left">Trái</option>
+              <option value="center">Giữa</option>
+              <option value="right">Phải</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sColor">Màu chữ</label>
+            <input id="sColor" type="color" />
+          </div>
+          <div class="field">
+            <label for="sShadowOpacity">Độ đậm bóng (0–1)</label>
+            <input id="sShadowOpacity" type="number" step="0.05" min="0" max="1" />
+          </div>
+          <div class="field">
+            <label for="sShadowSpread">Độ lan bóng (px)</label>
+            <input id="sShadowSpread" type="number" min="0" max="200" />
+          </div>
+          <div class="field">
+            <label for="sDuration">Tốc độ trượt (ms)</label>
+            <input id="sDuration" type="number" min="120" max="2500" step="20" />
+          </div>
+          <div class="field">
+            <label for="sDelay">Trễ giữa dòng (ms)</label>
+            <input id="sDelay" type="number" min="0" max="1500" step="20" />
+          </div>
+        </div>
+        <div class="checkbox-row">
+          <label class="checkbox-label">
+            <input id="sUppercase" type="checkbox" />
+            Viết hoa tất cả
+          </label>
+          <label class="checkbox-label">
+            <input id="sLine0Offset" type="checkbox" />
+            Chừa khoảng trống cố định cho Dòng 0 (đẩy Dòng 1 xuống 1 hàng)
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <!-- CỘT PHẢI: KỊCH BẢN -->
+    <div>
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Kịch bản chương trình (<span id="scriptCount">0</span>)</div>
+            <div class="hint">Bấm Phát / Dừng từng mục để bật tắt nhanh khi lên sóng</div>
+          </div>
+          <button class="btn-stop btn-sm" onclick="stopDisplay()">■ Tắt tất cả</button>
+        </div>
+        <div id="scriptList" class="script-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const INITIAL_STATE = {{ initial_state | tojson }};
+    let currentState = INITIAL_STATE;
+    let editingScriptId = null;
+
+    const obsUrl = `${window.location.origin}/obs`;
+    document.getElementById('obsUrlText').textContent = obsUrl;
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isError ? 'rgba(239,68,68,0.6)' : '#334155';
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function copyObsUrl() {
+      navigator.clipboard.writeText(obsUrl).then(() => {
+        showToast('Đã sao chép đường dẫn OBS!');
+      }).catch(() => {
+        prompt('Sao chép đường dẫn OBS:', obsUrl);
+      });
+    }
+
+    function resizePreview() {
+      const wrap = document.getElementById('previewWrap');
+      const frame = document.getElementById('previewFrame');
+      const scale = wrap.clientWidth / 1920;
+      frame.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', resizePreview);
+    resizePreview();
+
+    function populateSettingsForm(s) {
+      if (!s) return;
+      document.getElementById('sX').value = s.x ?? 356;
+      document.getElementById('sY').value = s.y ?? 88;
+      document.getElementById('sFontSize').value = s.font_size ?? 45;
+      document.getElementById('sLineHeight').value = s.line_height ?? 1.25;
+      document.getElementById('sWeight').value = String(s.font_weight ?? 800);
+      document.getElementById('sLetterSpacing').value = s.letter_spacing ?? 1;
+      document.getElementById('sAlign').value = s.text_align || 'left';
+      document.getElementById('sColor').value = s.text_color || '#FFFFFF';
+      document.getElementById('sShadowOpacity').value = s.shadow_opacity ?? 0.72;
+      document.getElementById('sShadowSpread').value = s.shadow_spread ?? 56;
+      document.getElementById('sDuration').value = s.slide_duration ?? 520;
+      document.getElementById('sDelay').value = s.line_delay ?? 220;
+      document.getElementById('sUppercase').checked = s.uppercase !== false;
+      document.getElementById('sLine0Offset').checked = !!s.show_line0_offset;
+
+      document.getElementById('previewPosBadge').textContent =
+        `${s.x ?? 356}, ${s.y ?? 88} • Inter ${s.font_size ?? 45}px`;
+    }
+
+    function renderStatus(st) {
+      const dot = document.getElementById('liveDot');
+      const pill = document.getElementById('statusPill');
+      if (st.visible) {
+        dot.classList.add('live');
+        pill.classList.add('live');
+        pill.textContent = 'ĐANG PHÁT (ON AIR)';
+      } else {
+        dot.classList.remove('live');
+        pill.classList.remove('live');
+        pill.textContent = 'ĐANG TẮT';
+      }
+    }
+
+    function renderScripts(st) {
+      const list = document.getElementById('scriptList');
+      const scripts = st.scripts || [];
+      document.getElementById('scriptCount').textContent = scripts.length;
+
+      if (!scripts.length) {
+        list.innerHTML = `<div class="empty-state">Chưa có mục kịch bản nào.<br>Hãy nhập tên chương trình bên trái rồi bấm <b>Thêm vào kịch bản</b>.</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      scripts.forEach((item, idx) => {
+        const isActive = st.visible && st.active_id === item.id;
+        const card = document.createElement('div');
+        card.className = 'script-item' + (isActive ? ' active' : '');
+
+        const badge = document.createElement('div');
+        badge.className = 'script-index';
+        badge.textContent = isActive ? `#${idx + 1} • ĐANG PHÁT` : `#${idx + 1}`;
+        card.appendChild(badge);
+
+        const textEl = document.createElement('div');
+        textEl.className = 'script-text';
+        textEl.textContent = item.title;
+        card.appendChild(textEl);
+
+        const actions = document.createElement('div');
+        actions.className = 'script-actions';
+
+        const left = document.createElement('div');
+        left.className = 'script-actions-left';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = (isActive ? 'btn-stop' : 'btn-play') + ' btn-sm';
+        toggleBtn.textContent = isActive ? '■ Dừng' : '▶ Phát';
+        toggleBtn.onclick = () => {
+          if (isActive) {
+            stopDisplay();
+          } else {
+            showText(item.title, item.id);
+          }
+        };
+        left.appendChild(toggleBtn);
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-secondary btn-sm';
+        editBtn.textContent = 'Sửa';
+        editBtn.onclick = () => startEdit(item);
+        left.appendChild(editBtn);
+
+        const right = document.createElement('div');
+        right.className = 'script-actions-right';
+
+        const upBtn = document.createElement('button');
+        upBtn.className = 'btn-secondary btn-sm';
+        upBtn.textContent = '▲';
+        upBtn.disabled = idx === 0;
+        upBtn.style.opacity = idx === 0 ? '0.4' : '1';
+        upBtn.onclick = () => moveScript(item.id, 'up');
+        right.appendChild(upBtn);
+
+        const downBtn = document.createElement('button');
+        downBtn.className = 'btn-secondary btn-sm';
+        downBtn.textContent = '▼';
+        downBtn.disabled = idx === scripts.length - 1;
+        downBtn.style.opacity = idx === scripts.length - 1 ? '0.4' : '1';
+        downBtn.onclick = () => moveScript(item.id, 'down');
+        right.appendChild(downBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-secondary btn-sm';
+        delBtn.style.color = '#fca5a5';
+        delBtn.textContent = 'Xóa';
+        delBtn.onclick = () => deleteScript(item.id);
+        right.appendChild(delBtn);
+
+        actions.appendChild(left);
+        actions.appendChild(right);
+        card.appendChild(actions);
+        list.appendChild(card);
+      });
+    }
+
+    function applyState(st, updateSettingsForm = false) {
+      currentState = st;
+      renderStatus(st);
+      renderScripts(st);
+      if (updateSettingsForm) {
+        populateSettingsForm(st.settings);
+      } else {
+        const s = st.settings || {};
+        document.getElementById('previewPosBadge').textContent =
+          `${s.x ?? 356}, ${s.y ?? 88} • Inter ${s.font_size ?? 45}px`;
+      }
+    }
+
+    async function showText(text, activeId = null) {
+      const res = await fetch('/api/show', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, active_id: activeId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Không thể phát nội dung', true);
+        return;
+      }
+      applyState(data.state);
+      showToast('Đã phát tên chương trình lên OBS!');
+    }
+
+    function playCurrentInput() {
+      const text = document.getElementById('programInput').value;
+      showText(text, null);
+    }
+
+    async function stopDisplay() {
+      const res = await fetch('/api/hide', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) {
+        applyState(data.state);
+        showToast('Đã dừng phát trên OBS');
+      }
+    }
+
+    function startEdit(item) {
+      editingScriptId = item.id;
+      const input = document.getElementById('programInput');
+      input.value = item.title;
+      input.focus();
+      document.getElementById('editingBadge').style.display = 'inline';
+      document.getElementById('addOrSaveBtn').textContent = '💾 LƯU CẬP NHẬT';
+      document.getElementById('cancelEditWrap').style.display = 'block';
+    }
+
+    function cancelEdit() {
+      editingScriptId = null;
+      document.getElementById('editingBadge').style.display = 'none';
+      document.getElementById('addOrSaveBtn').textContent = '＋ THÊM VÀO KỊCH BẢN';
+      document.getElementById('cancelEditWrap').style.display = 'none';
+    }
+
+    async function addOrSaveScript() {
+      const text = document.getElementById('programInput').value;
+      if (editingScriptId) {
+        const res = await fetch(`/api/scripts/${editingScriptId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: text })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Lỗi cập nhật kịch bản', true);
+          return;
+        }
+        applyState(data.state);
+        cancelEdit();
+        showToast('Đã cập nhật mục kịch bản!');
+      } else {
+        const res = await fetch('/api/scripts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: text })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Lỗi thêm kịch bản', true);
+          return;
+        }
+        applyState(data.state);
+        document.getElementById('programInput').value = '';
+        showToast('Đã thêm vào kịch bản!');
+      }
+    }
+
+    async function deleteScript(id) {
+      if (!confirm('Bạn có chắc muốn xóa mục kịch bản này?')) return;
+      const res = await fetch(`/api/scripts/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+        if (editingScriptId === id) cancelEdit();
+        applyState(data.state);
+        showToast('Đã xóa khỏi kịch bản');
+      }
+    }
+
+    async function moveScript(id, direction) {
+      const res = await fetch('/api/scripts/move', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, direction })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        applyState(data.state);
+      }
+    }
+
+    async function saveSettings() {
+      const payload = {
+        x: document.getElementById('sX').value,
+        y: document.getElementById('sY').value,
+        font_size: document.getElementById('sFontSize').value,
+        line_height: document.getElementById('sLineHeight').value,
+        font_weight: document.getElementById('sWeight').value,
+        letter_spacing: document.getElementById('sLetterSpacing').value,
+        text_align: document.getElementById('sAlign').value,
+        text_color: document.getElementById('sColor').value,
+        shadow_opacity: document.getElementById('sShadowOpacity').value,
+        shadow_spread: document.getElementById('sShadowSpread').value,
+        slide_duration: document.getElementById('sDuration').value,
+        line_delay: document.getElementById('sDelay').value,
+        uppercase: document.getElementById('sUppercase').checked,
+        show_line0_offset: document.getElementById('sLine0Offset').checked,
+      };
+      const res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        applyState(data.state, true);
+        showToast('Đã lưu cài đặt hiển thị!');
+      }
+    }
+
+    // Phím tắt Ctrl + Enter để phát nhanh
+    document.getElementById('programInput').addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault();
+        playCurrentInput();
+      }
+    });
+
+    // Đồng bộ realtime bằng SSE
+    function connectSSE() {
+      const es = new EventSource('/api/stream');
+      es.addEventListener('state', (e) => {
+        try { applyState(JSON.parse(e.data)); } catch (err) {}
+      });
+      es.addEventListener('scripts', (e) => {
+        try { applyState(JSON.parse(e.data)); } catch (err) {}
+      });
+      es.addEventListener('settings', (e) => {
+        try { applyState(JSON.parse(e.data), true); } catch (err) {}
+      });
+      es.onerror = () => {
+        es.close();
+        setTimeout(connectSSE, 2000);
+      };
+    }
+
+    applyState(INITIAL_STATE, true);
+    connectSSE();
+  </script>
+</body>
+</html>

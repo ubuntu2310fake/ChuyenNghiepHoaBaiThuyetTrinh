@@ -1,0 +1,29 @@
+{
+  "settings": {
+    "x": 356,
+    "y": 88,
+    "font_size": 30,
+    "line_height": 1.25,
+    "font_weight": 700,
+    "letter_spacing": 1,
+    "text_color": "#ffffff",
+    "uppercase": true,
+    "shadow_opacity": 0.72,
+    "shadow_spread": 0,
+    "slide_duration": 520,
+    "line_delay": 220,
+    "text_align": "left",
+    "max_width": 1200,
+    "show_line0_offset": false
+  },
+  "scripts": [
+    {
+      "id": "demo-1",
+      "title": "CHƯƠNG TRÌNH CHÀO MỪNG\nLỄ KHAI MẠC NĂM 2026"
+    },
+    {
+      "id": "demo-2",
+      "title": "TIẾT MỤC MỞ MÀN\nGiai điệu tự hào"
+    }
+  ]
+}

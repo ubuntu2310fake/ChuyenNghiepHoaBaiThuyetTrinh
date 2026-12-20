@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBS Title Overlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pos-x: 356px;
+      --pos-y: 88px;
+      --font-size: 45px;
+      --line-height: 1.25;
+      --font-weight: 800;
+      --letter-spacing: 1px;
+      --text-color: #FFFFFF;
+      --max-width: 1200px;
+      --slide-duration: 520ms;
+      --line-slot-h: calc(var(--font-size) * var(--line-height));
+      --shadow-opacity: 0.72;
+      --shadow-spread: 56px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Khung tổng tại tọa độ bắt đầu (mặc định 356, 88), giãn đến hết màn hình */
+    #stage {
+      position: absolute;
+      left: var(--pos-x);
+      top: var(--pos-y);
+      width: calc(1920px - var(--pos-x));
+      pointer-events: none;
+    }
+
+    /* WebGL shader canvas đổ bóng mềm phía dưới chữ */
+    #shadow-shader {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Fallback gradient shadow nếu WebGL không khả dụng */
+    #shadow-fallback {
+      position: absolute;
+      left: calc(-1 * var(--shadow-spread));
+      right: calc(-1 * var(--shadow-spread));
+      top: calc(-0.55 * var(--shadow-spread));
+      bottom: calc(-0.75 * var(--shadow-spread));
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        ellipse 68% 62% at 38% 58%,
+        rgba(0, 0, 0, var(--shadow-opacity)) 0%,
+        rgba(0, 0, 0, calc(var(--shadow-opacity) * 0.55)) 42%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      filter: blur(18px);
+      transform-origin: top center;
+      transition: opacity 450ms ease;
+    }
+
+    #lines-wrapper {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    #lines-wrapper.align-center {
+      align-items: center;
+      text-align: center;
+    }
+
+    #lines-wrapper.align-right {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    /* Lớp nội dung chữ co vừa đúng độ rộng dòng để shader bóng đổ ôm sát chữ */
+    #dynamic-lines {
+      width: max-content;
+      max-width: none;
+      display: flex;
+      flex-direction: column;
+      align-items: inherit;
+    }
+    .line-slot-zero {
+      width: 100%;
+      height: var(--line-slot-h);
+      visibility: hidden;
+      pointer-events: none;
+      display: none;
+    }
+
+    .line-slot-zero.active {
+      display: block;
+    }
+
+    /* Mỗi dòng 1..n nằm trong mặt nạ riêng; mép trên chính là cạnh dưới của dòng trên */
+    .line-slot {
+      position: relative;
+      width: max-content;
+      min-height: var(--line-slot-h);
+      overflow: hidden;
+      /* Cho phép dấu tiếng Việt và bóng đổ không bị cắt ngang quá sát */
+      padding: 0.14em 0.3em 0.18em 0.1em;
+      margin: -0.14em -0.3em -0.18em -0.1em;
+    }
+
+    .line-inner {
+      display: inline-block;
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: var(--line-height);
+      font-weight: var(--font-weight);
+      letter-spacing: var(--letter-spacing);
+      color: var(--text-color);
+      white-space: nowrap;
+      transform: translate3d(0, -112%, 0);
+      opacity: 0;
+      will-change: transform, opacity;
+      /* Đổ bóng chữ nhiều lớp phía dưới cho độ nổi bật tối đa trên nền video */
+      text-shadow:
+        0 4px 10px rgba(0, 0, 0, calc(var(--shadow-opacity) * 0.95)),
+        0 10px 26px rgba(0, 0, 0, calc(var(--shadow-opacity) * 0.72)),
+        0 18px 42px rgba(0, 0, 0, calc(var(--shadow-opacity) * 0.45));
+      transition:
+        transform var(--slide-duration) cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 240ms ease;
+    }
+
+    .line-inner.uppercase {
+      text-transform: uppercase;
+    }
+
+    .line-slot.revealed .line-inner {
+      transform: translate3d(0, 0%, 0);
+      opacity: 1;
+    }
+
+    .line-slot.hiding .line-inner {
+      transform: translate3d(0, -112%, 0);
+      opacity: 0;
+      transition:
+        transform calc(var(--slide-duration) * 0.78) cubic-bezier(0.6, 0, 0.85, 0.35),
+        opacity 220ms ease;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="shadow-shader"></canvas>
+    <div id="shadow-fallback"></div>
+    <div id="lines-wrapper">
+      <div id="line-zero" class="line-slot-zero" aria-hidden="true"></div>
+      <div id="dynamic-lines"></div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_STATE = {{ initial_state | tojson }};
+    const stage = document.getElementById('stage');
+    const linesWrapper = document.getElementById('lines-wrapper');
+    const lineZeroEl = document.getElementById('line-zero');
+    const dynamicLinesEl = document.getElementById('dynamic-lines');
+    const shaderCanvas = document.getElementById('shadow-shader');
+    const shadowFallback = document.getElementById('shadow-fallback');
+
+    let currentSettings = Object.assign({}, INITIAL_STATE.settings || {});
+    let currentVisible = false;
+    let currentText = '';
+    let currentVersion = -1;
+    let activeTimers = [];
+    let shaderRenderer = null;
+
+    // --- WebGL Shader đổ bóng mềm phía dưới chữ ---
+    function createShadowShader(canvas) {
+      const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+      if (!gl) return null;
+
+      const vertSrc = `
+        attribute vec2 a_pos;
+        varying vec2 v_uv;
+        void main() {
+          v_uv = a_pos * 0.5 + 0.5;
+          v_uv.y = 1.0 - v_uv.y;
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+
+      // Fragment shader tạo vùng bóng đổ mềm mại dưới chân chữ, kéo dài tự nhiên theo tiến độ trượt
+      const fragSrc = `
+        precision mediump float;
+        varying vec2 v_uv;
+        uniform float u_opacity;
+        uniform float u_progress;
+        uniform float u_aspect;
+
+        void main() {
+          // Tâm bóng lệch nhẹ xuống dưới để đổ bóng phía dưới chữ
+          vec2 center = vec2(0.45, 0.54);
+          vec2 p = v_uv - center;
+          p.x *= 1.0;
+          p.y *= 1.05;
+
+          // Rounded-box soft distance field (SDF) tạo dải bóng đều cho văn bản dài
+          vec2 b = vec2(0.32, 0.22 * max(0.25, u_progress));
+          vec2 q = abs(p) - b;
+          float dist = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+
+          // Blur mềm mại kiểu Gaussian falloff
+          float soft = 1.0 - smoothstep(-0.08, 0.30, dist);
+          float verticalMask = smoothstep(0.0, 0.20, v_uv.y) * (1.0 - smoothstep(0.72, 1.0, v_uv.y));
+          float alpha = pow(soft, 1.45) * verticalMask * u_opacity * u_progress;
+
+          // Premultiplied alpha (màu đen bóng đổ mềm)
+          gl_FragColor = vec4(0.0, 0.0, 0.0, clamp(alpha, 0.0, 0.92));
+        }
+      `;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          gl.deleteShader(s);
+          return null;
+        }
+        return s;
+      }
+
+      const vs = compile(gl.VERTEX_SHADER, vertSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fragSrc);
+      if (!vs || !fs) return null;
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+
+      const aPos = gl.getAttribLocation(prog, 'a_pos');
+      const uOpacity = gl.getUniformLocation(prog, 'u_opacity');
+      const uProgress = gl.getUniformLocation(prog, 'u_progress');
+      const uAspect = gl.getUniformLocation(prog, 'u_aspect');
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      let targetProgress = 0;
+      let animProgress = 0;
+      let rafId = null;
+
+      function resizeAndPosition() {
+        const targetEl = dynamicLinesEl.children.length ? dynamicLinesEl : linesWrapper;
+        const rect = targetEl.getBoundingClientRect();
+        const stageRect = stage.getBoundingClientRect();
+        const spread = Number(currentSettings.shadow_spread ?? 56);
+        const padX = Math.max(24, spread * 1.45);
+        const padTop = Math.max(12, spread * 0.65);
+        const padBottom = Math.max(24, spread * 1.15);
+
+        const offsetX = Math.max(0, rect.left - stageRect.left);
+        const offsetY = Math.max(0, rect.top - stageRect.top);
+        const w = Math.max(120, Math.round(rect.width + padX * 2));
+        const h = Math.max(80, Math.round(rect.height + padTop + padBottom));
+
+        canvas.style.left = `${offsetX - padX}px`;
+        canvas.style.top = `${offsetY - padTop}px`;
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${h}px`;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        return w / Math.max(1, h);
+      }
+
+      function render() {
+        const aspect = resizeAndPosition();
+        animProgress += (targetProgress - animProgress) * 0.14;
+        if (Math.abs(targetProgress - animProgress) < 0.005) {
+          animProgress = targetProgress;
+        }
+
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        const opacity = Number(currentSettings.shadow_opacity ?? 0.72);
+        gl.uniform1f(uOpacity, opacity);
+        gl.uniform1f(uProgress, animProgress);
+        gl.uniform1f(uAspect, aspect);
+
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        if (Math.abs(targetProgress - animProgress) > 0.005) {
+          rafId = requestAnimationFrame(render);
+        } else {
+          rafId = null;
+        }
+      }
+
+      return {
+        setVisible(visible) {
+          targetProgress = visible ? 1.0 : 0.0;
+          canvas.style.opacity = visible ? '1' : '0';
+          if (!rafId) rafId = requestAnimationFrame(render);
+        },
+        refresh() {
+          if (!rafId) rafId = requestAnimationFrame(render);
+        }
+      };
+    }
+
+    shaderRenderer = createShadowShader(shaderCanvas);
+    if (!shaderRenderer) {
+      shaderCanvas.style.display = 'none';
+    } else {
+      shadowFallback.style.display = 'none';
+    }
+
+    function clearTimers() {
+      activeTimers.forEach(id => clearTimeout(id));
+      activeTimers = [];
+    }
+
+    function applySettings(s) {
+      currentSettings = Object.assign({}, currentSettings, s || {});
+      const root = document.documentElement.style;
+      root.setProperty('--pos-x', `${currentSettings.x ?? 356}px`);
+      root.setProperty('--pos-y', `${currentSettings.y ?? 88}px`);
+      root.setProperty('--font-size', `${currentSettings.font_size ?? 45}px`);
+      root.setProperty('--line-height', `${currentSettings.line_height ?? 1.25}`);
+      root.setProperty('--font-weight', `${currentSettings.font_weight ?? 800}`);
+      root.setProperty('--letter-spacing', `${currentSettings.letter_spacing ?? 1}px`);
+      root.setProperty('--text-color', currentSettings.text_color || '#FFFFFF');
+      root.setProperty('--max-width', `${currentSettings.max_width ?? 1200}px`);
+      root.setProperty('--slide-duration', `${currentSettings.slide_duration ?? 520}ms`);
+      root.setProperty('--shadow-opacity', `${currentSettings.shadow_opacity ?? 0.72}`);
+      root.setProperty('--shadow-spread', `${currentSettings.shadow_spread ?? 56}px`);
+
+      linesWrapper.classList.remove('align-center', 'align-right');
+      if (currentSettings.text_align === 'center') {
+        linesWrapper.classList.add('align-center');
+      } else if (currentSettings.text_align === 'right') {
+        linesWrapper.classList.add('align-right');
+      }
+
+      if (currentSettings.show_line0_offset) {
+        lineZeroEl.classList.add('active');
+      } else {
+        lineZeroEl.classList.remove('active');
+      }
+
+      // Cập nhật viết hoa cho các dòng hiện tại
+      const uppercase = currentSettings.uppercase !== false;
+      dynamicLinesEl.querySelectorAll('.line-inner').forEach(el => {
+        el.classList.toggle('uppercase', uppercase);
+      });
+
+      if (shaderRenderer) shaderRenderer.refresh();
+    }
+
+    function buildLines(text) {
+      dynamicLinesEl.innerHTML = '';
+      const rawLines = (text || '').replace(/\r\n/g, '\n').split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      const uppercase = currentSettings.uppercase !== false;
+
+      rawLines.forEach((lineText, idx) => {
+        const slot = document.createElement('div');
+        slot.className = 'line-slot';
+        // Dòng trên nằm trên dòng dưới (z-index giảm dần) để dòng dưới trượt ra từ bên trong dòng trên
+        slot.style.zIndex = String(100 - idx);
+
+        const inner = document.createElement('span');
+        inner.className = 'line-inner' + (uppercase ? ' uppercase' : '');
+        inner.textContent = lineText;
+
+        slot.appendChild(inner);
+        dynamicLinesEl.appendChild(slot);
+      });
+      return rawLines.length;
+    }
+
+    function playShowAnimation(text) {
+      clearTimers();
+      buildLines(text);
+
+      const slots = Array.from(dynamicLinesEl.querySelectorAll('.line-slot'));
+      if (!slots.length) {
+        setShadowVisible(false);
+        return;
+      }
+
+      // Force reflow để animation bắt đầu sạch từ trạng thái ẩn (-112%)
+      void dynamicLinesEl.offsetHeight;
+
+      setShadowVisible(true);
+
+      const delayStep = Math.max(0, Number(currentSettings.line_delay ?? 220));
+      slots.forEach((slot, idx) => {
+        // Dòng 1 trượt từ dòng 0 (idx 0), dòng 2 từ dòng 1 (idx 1), ...
+        const t = setTimeout(() => {
+          slot.classList.remove('hiding');
+          slot.classList.add('revealed');
+          if (shaderRenderer) shaderRenderer.refresh();
+        }, idx * delayStep + 20);
+        activeTimers.push(t);
+      });
+    }
+
+    function playHideAnimation() {
+      clearTimers();
+      const slots = Array.from(dynamicLinesEl.querySelectorAll('.line-slot'));
+      if (!slots.length) {
+        setShadowVisible(false);
+        return;
+      }
+
+      const delayStep = Math.max(0, Math.round(Number(currentSettings.line_delay ?? 220) * 0.65));
+      const total = slots.length;
+
+      // Thu ngược từ dòng dưới cùng lên dòng trên cùng rồi vào dòng 0
+      for (let i = total - 1; i >= 0; i--) {
+        const reverseOrder = (total - 1) - i;
+        const slot = slots[i];
+        const t = setTimeout(() => {
+          slot.classList.remove('revealed');
+          slot.classList.add('hiding');
+        }, reverseOrder * delayStep);
+        activeTimers.push(t);
+      }
+
+      const slideDur = Number(currentSettings.slide_duration ?? 520);
+      const endTimer = setTimeout(() => {
+        setShadowVisible(false);
+      }, Math.max(80, (total - 1) * delayStep + Math.round(slideDur * 0.45)));
+      activeTimers.push(endTimer);
+    }
+
+    function setShadowVisible(visible) {
+      if (shaderRenderer) {
+        shaderRenderer.setVisible(visible);
+      } else {
+        shadowFallback.style.opacity = visible ? '1' : '0';
+      }
+    }
+
+    function handleStateUpdate(payload, isInitial = false) {
+      if (!payload) return;
+      applySettings(payload.settings);
+
+      const nextVisible = !!payload.visible;
+      const nextText = payload.text || '';
+      const nextVersion = Number(payload.version ?? 0);
+
+      if (isInitial) {
+        currentVersion = nextVersion;
+        currentVisible = nextVisible;
+        currentText = nextText;
+        if (nextVisible && nextText) {
+          playShowAnimation(nextText);
+        }
+        return;
+      }
+
+      if (nextVersion !== currentVersion || nextVisible !== currentVisible || nextText !== currentText) {
+        currentVersion = nextVersion;
+        const textChanged = nextText !== currentText;
+        currentText = nextText;
+        currentVisible = nextVisible;
+
+        if (nextVisible && nextText) {
+          if (textChanged || !dynamicLinesEl.children.length) {
+            playShowAnimation(nextText);
+          } else {
+            playShowAnimation(nextText);
+          }
+        } else {
+          playHideAnimation();
+        }
+      }
+    }
+
+    // Khởi tạo trạng thái ban đầu
+    handleStateUpdate(INITIAL_STATE, true);
+
+    // Kết nối SSE thời gian thực (cập nhật tức thì)
+    let sseConnected = false;
+    function connectSSE() {
+      const es = new EventSource('/api/stream');
+      es.onopen = () => {
+        sseConnected = true;
+      };
+      es.addEventListener('state', (e) => {
+        try {
+          handleStateUpdate(JSON.parse(e.data));
+        } catch (err) {}
+      });
+      es.addEventListener('settings', (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          applySettings(data.settings);
+        } catch (err) {}
+      });
+      es.onerror = () => {
+        sseConnected = false;
+        es.close();
+        setTimeout(connectSSE, 2000);
+      };
+    }
+    connectSSE();
+
+    // Polling dự phòng nhẹ khi SSE tạm mất kết nối
+    setInterval(async () => {
+      if (sseConnected) return;
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (res.ok) {
+          handleStateUpdate(await res.json());
+        }
+      } catch (err) {}
+    }, 1500);
+  </script>
+</body>
+</html>
